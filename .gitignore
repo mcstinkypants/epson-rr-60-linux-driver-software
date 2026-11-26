@@ -1,0 +1,20 @@
+# Kept from the existing file
+MECHANICS.md
+shots/
+
+# Rust build output (Cargo.lock stays in git: this is an application)
+/target/
+**/*.rs.bk
+*.pdb
+
+# Scans and test output written while trying the app
+*.pdf
+*.tif
+*.tiff
+
+# Editors and OS clutter
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

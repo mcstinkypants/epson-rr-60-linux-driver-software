@@ -1,0 +1,18 @@
+[package]
+name = "rr60-scan"
+version = "0.1.0"
+edition = "2021"
+description = "Linux driver and scanning app for the Epson RR-60 sheet scanner (ESC/I-2 over USB)"
+
+[[bin]]
+name = "rr60-scan"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.32"
+nusb = "0.1"
+futures-lite = "2"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "tiff"] }
+
+[profile.release]
+opt-level = 3

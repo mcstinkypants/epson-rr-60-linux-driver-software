@@ -1,0 +1,299 @@
+{
+ "version": 1,
+ "values": [
+  {
+   "name": "usb vendor id",
+   "group": "usb",
+   "value": "04b8",
+   "estimated": true
+  },
+  {
+   "name": "usb product id",
+   "group": "usb",
+   "value": "018c",
+   "source": "ES022F.plist HardwareInfo.ESProductID"
+  },
+  {
+   "name": "model id",
+   "group": "usb",
+   "value": "022F",
+   "source": "ES022F.plist HardwareInfo.ESModelID"
+  },
+  {
+   "name": "enter control mode",
+   "group": "protocol",
+   "value": "1C 58",
+   "source": "function 0x344a8 (x86) requestScannerControl"
+  },
+  {
+   "name": "enter inquiry mode",
+   "group": "protocol",
+   "value": "1C 59",
+   "source": "function 0x34537 (x86) requestScannerInquiry"
+  },
+  {
+   "name": "mode switch ack",
+   "group": "protocol",
+   "value": 6,
+   "source": "function 0x344a8 (x86) requestScannerControl"
+  },
+  {
+   "name": "request header length",
+   "group": "protocol",
+   "value": 12,
+   "unit": "bytes",
+   "source": "function 0x33899 (x86) sendRequest:paramBlock:"
+  },
+  {
+   "name": "reply header length",
+   "group": "protocol",
+   "value": 64,
+   "unit": "bytes",
+   "source": "function 0x33a55 (x86) receiveReply:headerInfo:dataBlock:"
+  },
+  {
+   "name": "length field format",
+   "group": "protocol",
+   "value": "x%07lX",
+   "source": "function 0x30308 (arm) ESCI2DataConstructor appendHex:"
+  },
+  {
+   "name": "integer format",
+   "group": "protocol",
+   "value": "i%07d",
+   "source": "function 0x30260 (arm) ESCI2DataConstructor appendInteger:"
+  },
+  {
+   "name": "decimal format",
+   "group": "protocol",
+   "value": "d%03u",
+   "source": "function 0x301f8 (arm) ESCI2DataConstructor appendDecimal:"
+  },
+  {
+   "name": "data format",
+   "group": "protocol",
+   "value": "h%03X + data padded to 4",
+   "source": "function 0x3039c (arm) ESCI2DataConstructor appendData:"
+  },
+  {
+   "name": "start transfer command",
+   "group": "protocol",
+   "value": "TRDT",
+   "source": "function 0x38fcc (arm) startScanning"
+  },
+  {
+   "name": "image command",
+   "group": "protocol",
+   "value": "IMG ",
+   "source": "function 0x3ed01 (x86) transferImage"
+  },
+  {
+   "name": "finish command",
+   "group": "protocol",
+   "value": "FIN ",
+   "source": "function 0x36ec8 (arm) requestFinalize"
+  },
+  {
+   "name": "cancel command",
+   "group": "protocol",
+   "value": "CAN ",
+   "source": "function 0x411b8 (arm) requestCancel"
+  },
+  {
+   "name": "job start payload",
+   "group": "protocol",
+   "value": "#STD",
+   "source": "function 0x430fc (arm) startJobInStandard"
+  },
+  {
+   "name": "job end payload",
+   "group": "protocol",
+   "value": "#END",
+   "source": "function 0x43244 (arm) stopJobInStandard"
+  },
+  {
+   "name": "busy retry delay",
+   "group": "protocol",
+   "value": 65536,
+   "unit": "us",
+   "source": "function 0x3694c (arm) runSequence"
+  },
+  {
+   "name": "transfer block size",
+   "group": "scan",
+   "value": 262144,
+   "unit": "bytes",
+   "source": "ES022F.plist HardwareInfo.ESI2BSZ"
+  },
+  {
+   "name": "colour code",
+   "group": "scan",
+   "value": "C024",
+   "source": "function 0x15f83 (x86) setColorFormat:"
+  },
+  {
+   "name": "grey code",
+   "group": "scan",
+   "value": "M008",
+   "source": "function 0x15f83 (x86) setColorFormat:"
+  },
+  {
+   "name": "black and white code",
+   "group": "scan",
+   "value": "M001",
+   "source": "function 0x15f83 (x86) setColorFormat:"
+  },
+  {
+   "name": "raw format code",
+   "group": "scan",
+   "value": "RAW ",
+   "source": "function 0x1682f (x86) setImageFormat:"
+  },
+  {
+   "name": "jpeg format code",
+   "group": "scan",
+   "value": "JPG ",
+   "source": "function 0x1682f (x86) setImageFormat:"
+  },
+  {
+   "name": "gamma code",
+   "group": "scan",
+   "value": "UG18",
+   "source": "function 0x16b44 (x86) setGammaMode:"
+  },
+  {
+   "name": "duplex code",
+   "group": "scan",
+   "value": "DPLX",
+   "source": "function 0x1a2cc (x86) setDuplexEnabled:"
+  },
+  {
+   "name": "paper end detection code",
+   "group": "scan",
+   "value": "PEDT",
+   "source": "function 0x1a4e9 (x86) setPaperEndDetectionEnabled:"
+  },
+  {
+   "name": "auto crop code",
+   "group": "scan",
+   "value": "CRP ",
+   "source": "function 0x17fc7 (x86) setAutoCroppingEnabled:"
+  },
+  {
+   "name": "scan area unit divisor",
+   "group": "scan",
+   "value": 100,
+   "unit": "per inch",
+   "source": "function 0x14ba0 (x86) maxScanSize"
+  },
+  {
+   "name": "centre guide offset factor",
+   "group": "scan",
+   "value": 0.5,
+   "source": "function 0x1555d (x86) setScanAreaInPixel:shouldAlign:"
+  },
+  {
+   "name": "minimum resolution",
+   "group": "scan",
+   "value": 50,
+   "unit": "dpi",
+   "source": "ES022F.plist ESResolution.Min"
+  },
+  {
+   "name": "maximum resolution",
+   "group": "scan",
+   "value": 4800,
+   "unit": "dpi",
+   "source": "ES022F.plist ESResolution.Max"
+  },
+  {
+   "name": "max long paper height",
+   "group": "scan",
+   "value": 1828.8,
+   "unit": "mm",
+   "source": "ES022F.plist ESADFHeightMax (0.1 mm units)"
+  },
+  {
+   "name": "min paper width",
+   "group": "scan",
+   "value": 50.8,
+   "unit": "mm",
+   "source": "ES022F.plist ESADFWidthMin (0.1 mm units)"
+  },
+  {
+   "name": "default dpi in app",
+   "group": "app",
+   "value": 300,
+   "estimated": true
+  },
+  {
+   "name": "default jpeg quality",
+   "group": "app",
+   "value": 85,
+   "estimated": true
+  },
+  {
+   "name": "black and white threshold",
+   "group": "app",
+   "value": 128,
+   "estimated": true
+  },
+  {
+   "name": "raw padding position",
+   "group": "scan",
+   "value": "end of line",
+   "source": "function 0x21434 (x86) ESCI2ImageHandle writeData:"
+  },
+  {
+   "name": "transfer ends on pages left",
+   "group": "protocol",
+   "value": "#lft = 0",
+   "source": "function 0x3ed01 (x86) transferImage"
+  },
+  {
+   "name": "transfer ends on suspend",
+   "group": "protocol",
+   "value": "#sus",
+   "source": "function 0x3ed01 (x86) transferImage"
+  },
+  {
+   "name": "error after a page ends transfer",
+   "group": "protocol",
+   "value": true,
+   "source": "function 0x3ed01 (x86) transferImage"
+  },
+  {
+   "name": "page cut to page-end size",
+   "group": "protocol",
+   "value": "#pen width x height",
+   "source": "function 0x3d5a7 (x86) processPageEndInfo:forSurface:isDoubleFeed:documentType:"
+  },
+  {
+   "name": "paper end detection support check",
+   "group": "protocol",
+   "value": "CAPA #ADF PEDT",
+   "source": "function 0x1a3b2 (x86) paperEndDetectionSupported"
+  },
+  {
+   "name": "dark edge threshold",
+   "group": "image tools",
+   "value": 70,
+   "unit": "of 255",
+   "estimated": true
+  },
+  {
+   "name": "dark line share",
+   "group": "image tools",
+   "value": 96,
+   "unit": "%",
+   "estimated": true
+  },
+  {
+   "name": "brightness range",
+   "group": "image tools",
+   "value": 128,
+   "unit": "levels",
+   "estimated": true
+  }
+ ]
+}
