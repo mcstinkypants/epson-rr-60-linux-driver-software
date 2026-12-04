@@ -104,6 +104,8 @@ pub struct ScanApp {
     auto_scan: bool,
     auto_trim: bool,
     save_dialog: Option<SaveResult>,
+    /// The "Save scan" options dialog is open.
+    save_options_open: bool,
     /// Test aid: save the auto-scan into this folder (--demo-save).
     demo_save: Option<String>,
     crop_mode: bool,
@@ -148,6 +150,7 @@ impl ScanApp {
             auto_scan: false,
             auto_trim: true,
             save_dialog: None,
+            save_options_open: false,
             demo_save: std::env::args().skip_while(|a| a != "--demo-save").nth(1),
             crop_mode: false,
             crop_draft: None,
@@ -235,9 +238,8 @@ impl ScanApp {
     fn save(&mut self) {
         let imgs: Vec<_> = self.pages.iter().map(|t| output::apply_edits(&t.page.image, &t.edits)).collect();
         let dpis: Vec<_> = self.pages.iter().map(|t| t.page.dpi).collect();
-        let base = if self.base_name.trim().is_empty() { "scan".to_string() } else { self.base_name.trim().to_string() };
-        let stamp = timestamp();
-        match output::save(&imgs, &dpis, self.file_type, &PathBuf::from(&self.folder), &format!("{base}_{stamp}"), 90) {
+        let base = clean_name(&self.base_name);
+        match output::save(&imgs, &dpis, self.file_type, &PathBuf::from(&self.folder), &base, 90) {
             Ok(files) => {
                 self.status = if files.len() == 1 {
                     format!("Saved {}", files[0].display())
@@ -301,7 +303,7 @@ impl ScanApp {
                         Ok(n) if self.demo_save.is_some() => {
                             let _ = n;
                             self.folder = self.demo_save.take().unwrap_or_default();
-                            self.save();
+                            self.open_save_options();
                         }
                         Ok(n) => {
                             self.status = format!(
@@ -346,6 +348,102 @@ impl ScanApp {
             t.tex_key = Some(key);
         }
         t.texture.clone()
+    }
+
+    fn open_save_options(&mut self) {
+        self.base_name = format!("scan_{}", timestamp());
+        self.save_options_open = true;
+    }
+
+    /// "Save scan" dialog: file type, name and folder, then Save.
+    fn save_options_ui(&mut self, ctx: &egui::Context) {
+        if !self.save_options_open {
+            return;
+        }
+        let mut do_save = false;
+        let mut cancel = false;
+        let pages = self.pages.len();
+        let modal = egui::Modal::new(egui::Id::new("save_options")).show(ctx, |ui| {
+            ui.set_width(480.0);
+            ui.label(RichText::new("Save scan").size(19.0).strong());
+            ui.label(
+                RichText::new(format!("{pages} page{} with your crops and colour changes.", if pages == 1 { "" } else { "s" }))
+                    .weak(),
+            );
+            ui.add_space(10.0);
+            egui::Grid::new("save_opts").num_columns(2).spacing([12.0, 10.0]).show(ui, |ui| {
+                ui.label("Format");
+                egui::ComboBox::from_id_salt("fmt").width(330.0).selected_text(self.file_type.label()).show_ui(ui, |ui| {
+                    for f in FileType::ALL {
+                        ui.selectable_value(&mut self.file_type, f, f.label());
+                    }
+                });
+                ui.end_row();
+
+                ui.label("File name");
+                ui.horizontal(|ui| {
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.base_name).desired_width(280.0).hint_text("scan"));
+                    if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        do_save = true;
+                    }
+                    ui.label(RichText::new(format!(".{}", self.file_type.ext())).weak());
+                });
+                ui.end_row();
+
+                ui.label("Folder");
+                ui.add(egui::TextEdit::singleline(&mut self.folder).desired_width(330.0));
+                ui.end_row();
+
+                ui.label("");
+                ui.horizontal_wrapped(|ui| {
+                    for (label, path) in quick_folders() {
+                        if ui.small_button(label).on_hover_text(path.display().to_string()).clicked() {
+                            self.folder = path.display().to_string();
+                        }
+                    }
+                });
+                ui.end_row();
+            });
+
+            ui.add_space(8.0);
+            let folder = PathBuf::from(&self.folder);
+            let base = clean_name(&self.base_name);
+            let first = if self.file_type == FileType::Pdf || pages == 1 {
+                format!("{base}.{}", self.file_type.ext())
+            } else {
+                format!("{base}_001.{} … {base}_{pages:03}.{}", self.file_type.ext(), self.file_type.ext())
+            };
+            let note = if self.folder.trim().is_empty() {
+                "Choose a folder.".to_string()
+            } else if folder.is_dir() {
+                format!("Will save {first}")
+            } else {
+                format!("Will create the folder and save {first}")
+            };
+            ui.label(RichText::new(note).small().weak());
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                let ok = !self.folder.trim().is_empty();
+                if ui
+                    .add_enabled(ok, egui::Button::new(RichText::new("Save").color(Color32::WHITE)).fill(ACCENT).min_size(Vec2::new(90.0, 30.0)))
+                    .clicked()
+                {
+                    do_save = true;
+                }
+                if ui.add(egui::Button::new("Cancel").min_size(Vec2::new(90.0, 30.0))).clicked() {
+                    cancel = true;
+                }
+            });
+        });
+        if modal.should_close() {
+            cancel = true;
+        }
+        if do_save && !self.folder.trim().is_empty() {
+            self.save_options_open = false;
+            self.save();
+        } else if cancel {
+            self.save_options_open = false;
+        }
     }
 
     /// Modal confirmation shown after Save (or an explanation when saving failed).
@@ -609,24 +707,6 @@ impl ScanApp {
             );
         });
 
-        ui.add_space(8.0);
-        section(ui, "Save to");
-        egui::Grid::new("save").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
-            ui.label("Format");
-            egui::ComboBox::from_id_salt("fmt").width(184.0).selected_text(short(self.file_type.label(), 21)).show_ui(ui, |ui| {
-                for f in FileType::ALL {
-                    ui.selectable_value(&mut self.file_type, f, f.label());
-                }
-            });
-            ui.end_row();
-            ui.label("Folder");
-            ui.add(egui::TextEdit::singleline(&mut self.folder).desired_width(184.0));
-            ui.end_row();
-            ui.label("File name");
-            ui.add(egui::TextEdit::singleline(&mut self.base_name).desired_width(184.0).hint_text("scan"));
-            ui.end_row();
-        });
-
         ui.add_space(16.0);
         let can_scan = !busy && self.info.is_some();
         ui.vertical_centered_justified(|ui| {
@@ -645,10 +725,10 @@ impl ScanApp {
             ui.horizontal(|ui| {
                 let w = (ui.available_width() - 8.0) / 2.0;
                 if ui
-                    .add_enabled(!self.pages.is_empty() && !self.scanning, egui::Button::new("Save").min_size(Vec2::new(w, 30.0)))
+                    .add_enabled(!self.pages.is_empty() && !self.scanning, egui::Button::new("Save…").min_size(Vec2::new(w, 30.0)))
                     .clicked()
                 {
-                    self.save();
+                    self.open_save_options();
                 }
                 if ui
                     .add_enabled(!self.pages.is_empty() && !self.scanning, egui::Button::new("Clear pages").min_size(Vec2::new(w, 30.0)))
@@ -866,6 +946,7 @@ impl eframe::App for ScanApp {
             self.preview(ui, ctx);
         });
 
+        self.save_options_ui(ctx);
         self.save_dialog_ui(ctx);
 
         // --screenshot: draw ~120 frames, then save the window picture and quit.
@@ -998,4 +1079,25 @@ pub fn timestamp() -> String {
     let mo = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = if mo <= 2 { y + 1 } else { y };
     format!("{y:04}{mo:02}{d:02}_{h:02}{m:02}{s:02}")
+}
+
+/// A file name without path separators or surrounding spaces; "scan" when empty.
+fn clean_name(s: &str) -> String {
+    let t: String = s.trim().chars().map(|c| if c == '/' || c == '\\' || c == '\0' { '_' } else { c }).collect();
+    let t = t.trim_matches('.').to_string();
+    if t.is_empty() { "scan".into() } else { t }
+}
+
+/// Common places to save scans that exist on this computer.
+fn quick_folders() -> Vec<(&'static str, PathBuf)> {
+    let home = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()));
+    let mut v = vec![("Scans", PathBuf::from(default_folder()))];
+    for (label, sub) in [("Documents", "Documents"), ("Pictures", "Pictures"), ("Desktop", "Desktop"), ("Downloads", "Downloads")] {
+        let p = home.join(sub);
+        if p.is_dir() {
+            v.push((label, p));
+        }
+    }
+    v.push(("Home", home));
+    v
 }
